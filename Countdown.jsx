@@ -1,29 +1,32 @@
-
 import { useEffect, useState, useRef } from "react";
 import "./Countdown.css";
 
-function Countdown({ onComplete }) {
-  const birthday = new Date("2026-12-19T00:00:00");
-  // const birthday = new Date(Date.now() + 1 * 60 * 1000);
-
+function Countdown({ onComplete, tickAudio }) {
   const tickSound = useRef(null);
+  const birthdayTarget = useRef(
+  new Date(2026, 11, 19, 0, 0, 0)
+);
 
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [time, setTime] = useState(calculateTime);
   const [particles, setParticles] = useState([]);
   const [shootingStars, setShootingStars] = useState([]);
 
   function calculateTime() {
-    const difference = birthday - Date.now();
+    const now = new Date();
+    // const birthday = new Date(2026, 11, 19, 0, 0, 0);
+    // const difference = birthday.getTime() - now.getTime();
 
+    const difference =
+      birthdayTarget.current.getTime() - now.getTime();
     if (difference <= 0) return null;
 
+    const totalSeconds = Math.floor(difference / 1000);
+
     return {
-      days: Math.floor(difference / 86400000),
-      hours: Math.floor((difference / 3600000) % 24),
-      minutes: Math.floor((difference / 60000) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-      milliseconds: difference % 1000,
+      days: Math.floor(totalSeconds / 86400),
+      hours: Math.floor((totalSeconds % 86400) / 3600),
+      minutes: Math.floor((totalSeconds % 3600) / 60),
+      seconds: totalSeconds % 60,
     };
   }
 
@@ -36,68 +39,42 @@ function Countdown({ onComplete }) {
     }))
   );
 
-  // Create audio once
+  // Receive audio started by Unlock Access button
   useEffect(() => {
-    tickSound.current = new Audio("/sounds/tick.mp3");
-    tickSound.current.preload = "auto";
+    tickSound.current = tickAudio;
 
     return () => {
-      tickSound.current?.pause();
-      tickSound.current = null;
-    };
-  }, []);
-
-  // Enable sound after first user interaction
-  useEffect(() => {
-    const startSound = async () => {
-      if (!tickSound.current) return;
-
-      try {
-        tickSound.current.currentTime = 0;
-        await tickSound.current.play();
+      if (tickSound.current) {
         tickSound.current.pause();
-        tickSound.current.currentTime = 0;
-        setSoundEnabled(true);
-      } catch (error) {
-        console.log("Sound permission pending");
+        tickSound.current = null;
       }
     };
-
-    window.addEventListener("click", startSound, { once: true });
-    window.addEventListener("keydown", startSound, { once: true });
-
-    return () => {
-      window.removeEventListener("click", startSound);
-      window.removeEventListener("keydown", startSound);
-    };
-  }, []);
+  }, [tickAudio]);
 
   // Countdown timer
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(calculateTime());
-    }, 10);
+    }, 1000);
 
     return () => clearInterval(timer);
   }, []);
 
   // Clock ticking sound
   useEffect(() => {
-    if (!soundEnabled || !tickSound.current) return;
+    const audio = tickSound.current;
+    if (!audio) return;
 
     const playTick = () => {
-      if (!tickSound.current) return;
-
-      tickSound.current.currentTime = 0;
-      tickSound.current.play().catch(() => {});
+      audio.currentTime = 0;
+      audio.play().catch(() => { });
     };
 
-    playTick();
-
+    // First tick is already started by Unlock Access.
     const soundTimer = setInterval(playTick, 1000);
 
     return () => clearInterval(soundTimer);
-  }, [soundEnabled]);
+  }, [tickAudio]);
 
   // Birthday reached
   useEffect(() => {
@@ -156,7 +133,6 @@ function Countdown({ onComplete }) {
 
   return (
     <section className="countdown-section">
-
       <div id="particles-container">
         {particles.map((particle) => (
           <div
@@ -220,13 +196,7 @@ function Countdown({ onComplete }) {
               {Object.entries(time).map(([label, value]) => (
                 <div className="col" key={label}>
                   <div className="countdown-box">
-                    <h2>
-                      {String(value).padStart(
-                        label === "milliseconds" ? 3 : 2,
-                        "0"
-                      )}
-                    </h2>
-
+                    <h2>{String(value).padStart(2, "0")}</h2>
                     <span>{label.toUpperCase()}</span>
                   </div>
                 </div>
