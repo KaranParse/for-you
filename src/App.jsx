@@ -1,3 +1,4 @@
+
 import PasswordScreen from "./components/PasswordScreen";
 import Countdown from "./components/Countdown";
 import { useState, useCallback } from "react";
@@ -17,27 +18,28 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [opened, setOpened] = useState(false);
   const [countdownComplete, setCountdownComplete] = useState(false);
-
   const [isUnlocked, setIsUnlocked] = useState(false);
-  const [password, setPassword] = useState("");
-  const [wrongPassword, setWrongPassword] = useState(false);
-
-  const correctPassword = "1912";
+  const [tickAudio, setTickAudio] = useState(null);
 
   const finishLoading = useCallback(() => {
     setLoading(false);
   }, []);
 
-  const checkPassword = (e) => {
-    e.preventDefault();
+  const handleUnlock = () => {
+    const audio = new Audio(
+      `${import.meta.env.BASE_URL}sounds/tick.mp3`
+    );
 
-    if (password === correctPassword) {
-      setIsUnlocked(true);
-      setWrongPassword(false);
-    } else {
-      setWrongPassword(true);
-      setPassword("");
-    }
+    audio.preload = "auto";
+    audio.currentTime = 0;
+
+    // Start sound directly from Unlock Access click
+    audio.play().catch((error) => {
+      console.log("Audio playback pending:", error);
+    });
+
+    setTickAudio(audio);
+    setIsUnlocked(true);
   };
 
   if (loading) {
@@ -45,15 +47,13 @@ function App() {
   }
 
   if (!isUnlocked) {
-  return (
-    <PasswordScreen
-      onUnlock={() => setIsUnlocked(true)}
-    />
-  );
-}
+    return <PasswordScreen onUnlock={handleUnlock} />;
+  }
+
   if (!countdownComplete) {
     return (
       <Countdown
+        tickAudio={tickAudio}
         onComplete={() => {
           setCountdownComplete(true);
           setOpened(true);

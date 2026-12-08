@@ -1,16 +1,13 @@
-
 import { useEffect, useState, useRef } from "react";
 import "./Countdown.css";
 
-function Countdown({ onComplete }) {
+function Countdown({ onComplete, tickAudio }) {
   const tickSound = useRef(null);
 
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [time, setTime] = useState(calculateTime);
   const [particles, setParticles] = useState([]);
   const [shootingStars, setShootingStars] = useState([]);
 
-  // Birthday countdown: 19 December 2026
   function calculateTime() {
     const now = new Date();
     const birthday = new Date(2026, 11, 19, 0, 0, 0);
@@ -37,41 +34,17 @@ function Countdown({ onComplete }) {
     }))
   );
 
-  // Create audio once
+  // Receive audio started by Unlock Access button
   useEffect(() => {
-    tickSound.current = new Audio("/sounds/tick.mp3");
-    tickSound.current.preload = "auto";
+    tickSound.current = tickAudio;
 
     return () => {
-      tickSound.current?.pause();
-      tickSound.current = null;
-    };
-  }, []);
-
-  // Enable sound after first user interaction
-  useEffect(() => {
-    const startSound = async () => {
-      if (!tickSound.current) return;
-
-      try {
-        tickSound.current.currentTime = 0;
-        await tickSound.current.play();
+      if (tickSound.current) {
         tickSound.current.pause();
-        tickSound.current.currentTime = 0;
-        setSoundEnabled(true);
-      } catch (error) {
-        console.log("Sound permission pending");
+        tickSound.current = null;
       }
     };
-
-    window.addEventListener("click", startSound, { once: true });
-    window.addEventListener("keydown", startSound, { once: true });
-
-    return () => {
-      window.removeEventListener("click", startSound);
-      window.removeEventListener("keydown", startSound);
-    };
-  }, []);
+  }, [tickAudio]);
 
   // Countdown timer
   useEffect(() => {
@@ -84,21 +57,19 @@ function Countdown({ onComplete }) {
 
   // Clock ticking sound
   useEffect(() => {
-    if (!soundEnabled || !tickSound.current) return;
+    const audio = tickSound.current;
+    if (!audio) return;
 
     const playTick = () => {
-      if (!tickSound.current) return;
-
-      tickSound.current.currentTime = 0;
-      tickSound.current.play().catch(() => {});
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
     };
 
-    playTick();
-
+    // First tick is already started by Unlock Access.
     const soundTimer = setInterval(playTick, 1000);
 
     return () => clearInterval(soundTimer);
-  }, [soundEnabled]);
+  }, [tickAudio]);
 
   // Birthday reached
   useEffect(() => {
@@ -157,7 +128,6 @@ function Countdown({ onComplete }) {
 
   return (
     <section className="countdown-section">
-
       <div id="particles-container">
         {particles.map((particle) => (
           <div
@@ -221,10 +191,7 @@ function Countdown({ onComplete }) {
               {Object.entries(time).map(([label, value]) => (
                 <div className="col" key={label}>
                   <div className="countdown-box">
-                    <h2>
-                      {String(value).padStart(2, "0")}
-                    </h2>
-
+                    <h2>{String(value).padStart(2, "0")}</h2>
                     <span>{label.toUpperCase()}</span>
                   </div>
                 </div>

@@ -1,4 +1,3 @@
-
 /* COUNTDOWN BACKGROUND */
 
 .countdown-section {
@@ -21,7 +20,7 @@
 
 /* BLOOD MOON */
 
-.blood-moon {
+/* .blood-moon {
   position: absolute;
   top: 10%;
   right: 12%;
@@ -39,11 +38,11 @@
   to {
     box-shadow: 0 0 45px #ff0020b3, 0 0 100px #b4003080;
   }
-}
+} */
 
 /* COSMIC EYE */
 
-.cosmic-eye {
+/* .cosmic-eye {
   position: absolute;
   top: 55%;
   left: 8%;
@@ -63,7 +62,7 @@
     opacity: 0.9;
     transform: rotate(-15deg) scale(1.15);
   }
-}
+} */
 
 /* FLOWERS */
 
@@ -907,4 +906,34 @@ body,
   background: rgba(255,255,255,.65);
   border-radius: 50%;
   filter: blur(3px);
+}
+/* FINAL BIRTHDAY BACKGROUND */
+
+.countdown-section {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.4)),
+    url("/birthday-background.jpg") !important;
+
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+/* BIRTHDAY BACKGROUND IMAGE */
+
+.countdown-section {
+  background:
+    linear-gradient(
+      rgba(3, 5, 20, 0.35),
+      rgba(3, 5, 20, 0.45)
+    ),
+    url("/birthday-background.jpg") center/cover no-repeat !important;
+}
+.countdown-section {
+  background-image:
+    linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+    url("/birthday-background.jpg") !important;
+
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
 }
